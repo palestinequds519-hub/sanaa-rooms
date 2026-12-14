@@ -1,5 +1,5 @@
 ﻿/* القاعات الذكية — Service Worker */
-const VERSION = 'sanaa-rooms-v1.9.0';
+const VERSION = 'sanaa-rooms-v1.9.1';
 const ASSETS = [
   './',
   './index.html',
