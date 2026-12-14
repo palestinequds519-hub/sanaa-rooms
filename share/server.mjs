@@ -40,7 +40,10 @@ function appVersion() {
    تجد التطبيقاتُ المثبَّتة العنوانَ الجديد تلقائياً بدل أن تتعطّل. */
 const HUB_URL = process.env.SANAA_HUB || 'https://ntfy.sh/sanaa-rooms-hub-9d4k7m2x';
 function publicUrl() {
-  const env = String(process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '').trim();
+  let env = String(process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '').trim();
+  if (!env && process.env.RAILWAY_PUBLIC_DOMAIN) {
+    env = 'https://' + String(process.env.RAILWAY_PUBLIC_DOMAIN).trim();
+  }
   if (/^https?:\/\//i.test(env)) return env.replace(/\/+$/, '');
   try {
     const u = fs.readFileSync(path.join(root, '.tools', 'live-url.txt'), 'utf8').trim();
