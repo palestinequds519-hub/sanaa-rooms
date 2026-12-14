@@ -13,10 +13,8 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "20"
-      # ضع هنا رابط الخدمة بعد إنشائها، مثال:
-      # https://sanaa-rooms.onrender.com
-      - key: PUBLIC_URL
-        sync: false
+      # Render يمرّر RENDER_EXTERNAL_URL تلقائياً، والخادم يستخدمه.
+      # لا حاجة لأي إدخال يدوي.
       # ---- القرص الدائم (يتطلب خطة Starter المدفوعة) ----
       # أزل التعليق عن الأسطر التالية لتبقى الحجوزات بعد إعادة التشغيل:
       # - key: DATA_DIR
