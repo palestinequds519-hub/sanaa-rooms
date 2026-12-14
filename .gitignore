@@ -1,0 +1,10 @@
+node_modules/
+.tools/
+data/server-db.json
+data/server-db.json.tmp
+data/dataset.json
+data/backups/
+data/*.log
+*.log
+.DS_Store
+Thumbs.db

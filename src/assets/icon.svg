@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="القاعات الذكية">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#237a5c"/>
+      <stop offset="0.55" stop-color="#1f6f54"/>
+      <stop offset="1" stop-color="#164e3c"/>
+    </linearGradient>
+    <linearGradient id="door" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dff3e9"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="420" cy="92" r="132" fill="#ffffff" opacity="0.06"/>
+  <circle cx="86" cy="432" r="108" fill="#ffffff" opacity="0.05"/>
+  <g fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M112 420V214l144-86 144 86v206" opacity="0.95"/>
+    <path d="M92 420h328"/>
+    <path d="M256 128v-38" opacity="0.6"/>
+  </g>
+  <rect x="286" y="252" width="62" height="168" rx="10" fill="url(#door)"/>
+  <circle cx="298" cy="338" r="6" fill="#1f6f54"/>
+  <g fill="none" stroke="#bfe9d6" stroke-width="16" stroke-linecap="round" opacity="0.9">
+    <circle cx="200" cy="300" r="34"/>
+    <path d="M200 280v22l14 9"/>
+  </g>
+</svg>

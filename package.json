@@ -1,0 +1,12 @@
+{
+  "name": "sanaa-rooms-server",
+  "version": "1.3.2",
+  "private": true,
+  "description": "خادم القاعات الذكية — صنعاء الهندسية",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node share/server.mjs"
+  }
+}

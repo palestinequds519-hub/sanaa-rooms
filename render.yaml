@@ -1,0 +1,27 @@
+# إعداد النشر التلقائي على Render
+# Render يقرأ هذا الملف ويجهّز الخدمة تلقائياً عند ربط المستودع.
+services:
+  - type: web
+    name: sanaa-rooms
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: "npm install --omit=dev"
+    startCommand: "node share/server.mjs"
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      # ضع هنا رابط الخدمة بعد إنشائها، مثال:
+      # https://sanaa-rooms.onrender.com
+      - key: PUBLIC_URL
+        sync: false
+      # ---- القرص الدائم (يتطلب خطة Starter المدفوعة) ----
+      # أزل التعليق عن الأسطر التالية لتبقى الحجوزات بعد إعادة التشغيل:
+      # - key: DATA_DIR
+      #   value: /var/data
+    # disk:
+    #   name: sanaa-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
