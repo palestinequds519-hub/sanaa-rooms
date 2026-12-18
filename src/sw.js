@@ -1,5 +1,5 @@
 ﻿/* القاعات الذكية — Service Worker */
-const VERSION = 'sanaa-rooms-v1.9.1';
+const VERSION = 'sanaa-rooms-v2.0.0';
 const ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const ASSETS = [
   './js/admin.js',
   './js/delegates.js',
   './js/server.js',
+  './js/notifications.js',
   './js/import.js',
   './js/app.js',
   './assets/icon.svg',

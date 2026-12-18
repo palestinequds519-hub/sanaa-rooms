@@ -613,3 +613,56 @@ table.tbl tr:hover td { background: color-mix(in srgb, var(--surface-2) 55%, tra
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- الإشعارات (زر الجرس واللوحة) ---------- */
+.notif-btn { position: relative; }
+.notif-btn.has-unread { color: var(--brand); border-color: color-mix(in srgb, var(--brand) 38%, var(--line)); background: var(--brand-soft); }
+.notif-btn.active { color: #fff; background: var(--brand); border-color: var(--brand); }
+.notif-btn.active .notif-badge { box-shadow: 0 0 0 2px var(--brand); }
+.notif-badge {
+  position: absolute; top: -5px; inset-inline-end: -5px; min-width: 19px; height: 19px; padding: 0 5px;
+  border-radius: 999px; background: var(--red); color: #fff; font-size: .66rem; font-weight: 850;
+  display: grid; place-items: center; line-height: 1; direction: ltr;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.notif-badge[hidden] { display: none !important; }
+.notif-badge.pulse { animation: notif-pulse .6s ease-out 2; }
+@keyframes notif-pulse {
+  0% { box-shadow: 0 0 0 2px var(--surface), 0 0 0 0 rgba(178, 63, 56, .55); }
+  100% { box-shadow: 0 0 0 2px var(--surface), 0 0 0 12px rgba(178, 63, 56, 0); }
+}
+.notif-backdrop { position: fixed; inset: 0; z-index: 82; background: rgba(8, 18, 13, .28); animation: fade .14s ease-out; }
+.notif-panel {
+  position: fixed; z-index: 83; top: 72px; inset-inline-end: 18px; width: min(410px, calc(100vw - 24px));
+  max-height: min(72dvh, 660px); display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+  box-shadow: var(--shadow-lg); animation: pop .16s ease-out;
+}
+.notif-head { display: flex; align-items: flex-start; gap: 8px; padding: 15px 16px 12px; border-bottom: 1px solid var(--line); }
+.notif-head > div:first-child { flex: 1; min-width: 0; }
+.notif-head h2 { font-size: 1.02rem; }
+.notif-status { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; font-size: .72rem; color: var(--muted); font-weight: 600; }
+.notif-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 18%, transparent); flex: none; }
+.notif-status.off i { background: var(--amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 18%, transparent); }
+.notif-status.off span { color: var(--amber); }
+.notif-list { overflow: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 120px; }
+.notif-item { display: flex; gap: 11px; padding: 11px 12px; border-radius: 14px; border: 1px solid transparent; background: var(--surface); transition: background .15s; }
+.notif-item:hover { background: var(--surface-2); }
+.notif-item.unread { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 22%, transparent); }
+.notif-item.unread .notif-title { color: var(--brand); }
+.notif-ic { width: 36px; height: 36px; flex: none; border-radius: 11px; display: grid; place-items: center; background: var(--green-soft); color: var(--green); }
+.notif-ic svg { width: 18px; height: 18px; }
+.notif-item.cancel .notif-ic { background: var(--red-soft); color: var(--red); }
+.notif-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.notif-title { font-weight: 800; font-size: .86rem; }
+.notif-text { font-size: .78rem; color: var(--muted); line-height: 1.45; word-break: break-word; }
+.notif-text b { color: var(--text); font-weight: 700; }
+.notif-meta { font-size: .68rem; color: var(--muted); opacity: .85; margin-top: 1px; }
+.notif-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 30px 18px; color: var(--muted); font-size: .8rem; }
+.notif-empty .notif-ic { background: var(--surface-3); color: var(--muted); margin-bottom: 4px; }
+.notif-empty b { color: var(--text); font-size: .92rem; }
+.notif-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 14px 12px; border-top: 1px solid var(--line); background: var(--surface-2); }
+.notif-foot .spacer { flex: 1; }
+@media (max-width: 620px) {
+  .notif-panel { top: auto; bottom: calc(var(--nav-h) + 10px + env(safe-area-inset-bottom)); inset-inline: 10px; width: auto; max-height: 68dvh; }
+}

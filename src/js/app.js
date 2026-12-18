@@ -250,6 +250,13 @@ const ACTIONS = {
   'server-test'() { serverTestConnection(); },
   'server-sync'() { serverSyncNow(); },
 
+  /* ---------- الإشعارات ---------- */
+  'notif-toggle'() { if (typeof notifToggle === 'function') notifToggle(); },
+  'close-notifs'() { if (typeof notifClose === 'function') notifClose(); },
+  'notif-refresh'() { if (typeof notifRefresh === 'function') notifRefresh(); },
+  'notif-mark-read'() { if (typeof notifMarkAllRead === 'function') notifMarkAllRead(); },
+  'notif-enable'() { if (typeof notifEnableSystem === 'function') notifEnableSystem(); },
+
   /* ---------- بوابة المندوبين ---------- */
   'delegate-login'() { doDelegateLogin(); },
   'delegate-logout'() { delegateLogout(); },
@@ -350,7 +357,7 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeModal(); closeDrawer(); }
+  if (e.key === 'Escape') { if (typeof NT !== 'undefined' && NT.open && typeof notifClose === 'function') { notifClose(); return; } closeModal(); closeDrawer(); }
   if (e.key === 'Enter' && e.target.id === 'admin-pw') { e.preventDefault(); doAdminLogin(); }
   if (e.key === 'Enter' && e.target.id === 'delegate-pw') { e.preventDefault(); doDelegateLogin(); }
   if (e.key === 'Enter' && e.target.dataset && e.target.dataset.act === 'filter-query') {
@@ -406,6 +413,7 @@ function init() {
   setInterval(() => { if (currentRoute() === 'now' && isLive()) render(); }, 60000);
   if (!navigator.onLine) { const b = $('#offline-bar'); if (b) b.hidden = false; }
   if (typeof initServer === 'function') initServer();
+  if (typeof initNotifications === 'function') initNotifications();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
     navigator.serviceWorker.register('sw.js').catch(() => { });
   }

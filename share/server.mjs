@@ -114,7 +114,9 @@ function freshDb() {
     secret: crypto.randomBytes(32).toString('hex'),
     passwords: { delegate: sha(DEFAULT_DELEGATE_PW), admin: sha(DEFAULT_ADMIN_PW) },
     bookings: [],
-    overrides: {}
+    overrides: {},
+    notifications: [],
+    notifSeq: 0
   };
 }
 let db;
@@ -137,6 +139,8 @@ function loadDb() {
   db.bookings = Array.isArray(db.bookings) ? db.bookings : [];
   db.overrides = db.overrides && typeof db.overrides === 'object' ? db.overrides : {};
   db.passwords = Object.assign({ delegate: sha(DEFAULT_DELEGATE_PW), admin: sha(DEFAULT_ADMIN_PW) }, db.passwords || {});
+  db.notifications = Array.isArray(db.notifications) ? db.notifications : [];
+  db.notifSeq = Number(db.notifSeq) || db.notifications.reduce((m, n) => Math.max(m, Number(n && n.seq) || 0), 0);
   if (!db.secret) db.secret = crypto.randomBytes(32).toString('hex');
 }
 function saveDb() {
@@ -332,6 +336,43 @@ function cleanSlots(arr) {
   return Array.from(new Set(arr.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 10))).sort((a, b) => a - b);
 }
 
+/* ------------------------------ الإشعارات المباشرة ------------------------------
+   كل حجز أو إلغاء يُسجَّل إشعاراً مشتركاً لكل المستخدمين (بدون تسجيل دخول)،
+   ويُدفع فوراً عبر SSE لكل الأجهزة المفتوحة، مع نقطة قراءة احتياطية للمزامنة. */
+const sseClients = new Set();
+function broadcastEvent(event, data) {
+  const payload = 'event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n';
+  for (const res of Array.from(sseClients)) {
+    try { res.write(payload); } catch (e) { sseClients.delete(res); }
+  }
+}
+function addNotification(type, b) {
+  try {
+    const seq = (Number(db.notifSeq) || 0) + 1;
+    db.notifSeq = seq;
+    const slots = Array.isArray(b && b.slots) ? b.slots.slice() : [];
+    const n = {
+      id: 'nt' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'),
+      seq,
+      type: type || 'booking',
+      roomId: (b && b.roomId) || '',
+      roomName: (b && b.roomName) || '',
+      day: (b && b.day) || '',
+      slots,
+      title: (b && b.title) || '',
+      by: (b && b.by) || '',
+      at: new Date().toISOString()
+    };
+    db.notifications.push(n);
+    if (db.notifications.length > 200) db.notifications = db.notifications.slice(-200);
+    broadcastEvent('notification', n);
+    return n;
+  } catch (e) {
+    log('notification: failed ' + (e && e.message));
+    return null;
+  }
+}
+
 /* ------------------------------ واجهات API ------------------------------ */
 async function api(req, res, url) {
   const ip = clientIp(req);
@@ -378,6 +419,42 @@ async function api(req, res, url) {
       win: fileMeta(winPath),
       downloads: { apk: '/SanaaRooms.apk', win: '/SanaaRooms-Windows.exe' }
     });
+    return true;
+  }
+
+  /* الإشعارات: قراءة للجميع (بدون تسجيل دخول) */
+  if (url === '/api/notifications' && req.method === 'GET') {
+    json(res, 200, {
+      ok: true,
+      notifications: db.notifications.slice(-100),
+      latestSeq: db.notifSeq || 0,
+      updatedAt: db.updatedAt,
+      time: new Date().toISOString()
+    });
+    return true;
+  }
+
+  /* بث مباشر (SSE): يدفع الإشعار الجديد لحظة تسجيله لكل الأجهزة المتصلة */
+  if (url === '/api/events' && req.method === 'GET') {
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      'Connection': 'keep-alive',
+      'X-Accel-Buffering': 'no',
+      'Access-Control-Allow-Origin': '*'
+    });
+    try {
+      res.write('retry: 4000\n\n');
+      res.write('event: hello\ndata: ' + JSON.stringify({ latestSeq: db.notifSeq || 0, time: new Date().toISOString() }) + '\n\n');
+    } catch (e) { }
+    sseClients.add(res);
+    const ping = setInterval(() => {
+      try { res.write(': ping\n\n'); } catch (e) { }
+    }, 20000);
+    const cleanup = () => { clearInterval(ping); sseClients.delete(res); };
+    res.on('close', cleanup);
+    res.on('error', cleanup);
+    if (req.socket && req.socket.setTimeout) req.socket.setTimeout(0);
     return true;
   }
 
@@ -512,6 +589,7 @@ async function api(req, res, url) {
       updatedAt: new Date().toISOString()
     };
     db.bookings.push(booking);
+    addNotification('booking', booking);
     saveDb();
     log('booking: created', booking.id, room.name, day, from + '-' + to, by);
     json(res, 201, { ok: true, booking, updatedAt: db.updatedAt });
@@ -526,6 +604,7 @@ async function api(req, res, url) {
     const idx = db.bookings.findIndex(b => b.id === id);
     if (idx === -1) { json(res, 200, { ok: true, removed: false }); return true; }
     const [removed] = db.bookings.splice(idx, 1);
+    addNotification('cancel', removed);
     saveDb();
     log('booking: deleted', id, removed.roomName, removed.day, removed.by);
     json(res, 200, { ok: true, removed: true, id, updatedAt: db.updatedAt });
@@ -829,6 +908,7 @@ server.on('error', e => {
 
 function shutdown(sig) {
   log('shutdown', sig);
+  try { for (const c of Array.from(sseClients)) { try { c.end(); } catch (e) { } } } catch (e) { }
   try { saveDb(); } catch { }
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 2500).unref();

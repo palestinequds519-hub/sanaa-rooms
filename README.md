@@ -12,7 +12,7 @@
 | الرابط العام | <https://sanaa-rooms-production.up.railway.app/app/> |
 | فحص الصحة | <https://sanaa-rooms-production.up.railway.app/api/health> |
 | المستودع | <https://github.com/palestinequds519-hub/sanaa-rooms> |
-| الإصدار | 1.3.3 |
+| الإصدار | 1.4.0 |
 
 الخادم يقرأ المتغيرات التالية تلقائياً:
 
